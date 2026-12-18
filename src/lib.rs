@@ -4,22 +4,28 @@
 extern "C" {
     fn get(key: i64) -> i64;
     fn set(key: i64, value: i64);
+    fn caller() -> i64;
 }
 
-/// Adds `by` to the counter and returns the new total.
+const TOTAL: i64 = 1;
+
+/// Say gm. Returns how many times this wallet has said it.
+/// Call it with any number of 1 or more.
 #[no_mangle]
-pub extern "C" fn inc(by: i64) -> i64 {
+pub extern "C" fn gm(_unused: i64) -> i64 {
     unsafe {
-        let total = get(0) + by;
-        set(0, total);
-        total
+        let me = caller();
+        let mine = get(me) + 1;
+        set(me, mine);
+        set(TOTAL, get(TOTAL) + 1);
+        mine
     }
 }
 
-/// Returns the counter. Use "Read (free)" with any number.
+/// Total gms from everyone. Use "Read (free)" with any number.
 #[no_mangle]
-pub extern "C" fn count(_unused: i64) -> i64 {
-    unsafe { get(0) }
+pub extern "C" fn total(_unused: i64) -> i64 {
+    unsafe { get(TOTAL) }
 }
 
 #[panic_handler]
